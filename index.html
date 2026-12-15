@@ -2,61 +2,105 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Edtra Launcher</title>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
   body {
-    min-height: 100vh; min-height: 100dvh;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 24px;
-    padding: 24px; color: #fff; text-align: center;
-    font-family: "Pixelify Sans", "Trebuchet MS", sans-serif;
-    background: #141a2e url("fondo.png") center / cover no-repeat;
+    position: relative; overflow: hidden; color: #fff;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #050510 url("fondo.png") center / cover no-repeat;
   }
+  /* viñeta suave para que el título y el botón resalten */
   body::before {
-    content: ""; position: fixed; inset: 0;
-    background: radial-gradient(transparent 30%, rgba(0,0,0,.7));
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.55)),
+      linear-gradient(to top, rgba(0,0,0,.45), transparent 35%);
   }
-  header, main { position: relative; width: 100%; max-width: 420px; }
-  #titulo { width: 100%; max-height: 35vh; object-fit: contain;
-            filter: drop-shadow(0 8px 10px rgba(0,0,0,.6)); }
-  h1 { font-size: 2.8rem; text-shadow: 4px 4px 0 #000; }
 
-  #estado {
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    margin-bottom: 16px; padding: 10px; font-size: 1.15rem;
-    background: rgba(0,0,0,.65); border: 3px solid #000;
+  /* ===== Título ===== */
+  .centro {
+    position: absolute; inset: 0 0 120px 0;
+    display: grid; place-items: center; padding: 24px;
   }
-  #luz { width: 14px; height: 14px; flex: none; background: #f2c14e; }
-  #estado.on #luz  { background: #5cff5c; box-shadow: 0 0 10px #5cff5c; }
-  #estado.off #luz { background: #ff5252; box-shadow: 0 0 10px #ff5252; }
+  #titulo {
+    width: min(64vw, 820px); max-height: 52vh; object-fit: contain;
+    filter: drop-shadow(0 12px 30px rgba(0,0,0,.55));
+    animation: flota 6s ease-in-out infinite;
+  }
+  h1 {
+    font-size: clamp(2.4rem, 8vw, 5rem); letter-spacing: .04em;
+    text-shadow: 0 6px 24px rgba(0,0,0,.7);
+  }
+  @keyframes flota { 50% { transform: translateY(-8px); } }
 
-  .boton {
-    display: block; width: 100%; cursor: pointer; text-decoration: none;
-    font-family: inherit; font-weight: 700; color: #fff;
-    border: 3px solid #000; text-shadow: 2px 2px 0 rgba(0,0,0,.5);
-    box-shadow: inset 3px 3px 0 rgba(255,255,255,.3),
-                inset -3px -7px 0 rgba(0,0,0,.35);
+  /* ===== Botón principal (vidrio) ===== */
+  .abajo {
+    position: absolute; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    padding: 0 20px;
   }
-  .boton:hover { filter: brightness(1.12); }
-  .boton:active { transform: translateY(3px); }
-  .boton:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  #unirme { background: #3c8527; font-size: 2rem; padding: 18px; }
-  #copiar { background: #6b6b6b; font-size: 1.1rem; padding: 12px; margin-top: 14px; }
+  #unirme {
+    display: grid; place-items: center;
+    width: min(100%, 320px); height: 48px;
+    color: #fff; text-decoration: none; letter-spacing: .08em; font-size: 1rem;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 14px;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: 0 6px 24px rgba(40,60,200,.35), inset 0 1px 0 rgba(255,255,255,.25);
+    transition: background .2s, transform .1s, box-shadow .2s;
+  }
+  #unirme:hover { background: rgba(255,255,255,.24); box-shadow: 0 8px 30px rgba(80,110,255,.55), inset 0 1px 0 rgba(255,255,255,.3); }
+  #unirme:active { transform: scale(.98); }
+  #unirme:focus-visible, .circulo:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  /* ===== Estado (texto pequeño sobre el botón) ===== */
+  #estado { font-size: .85rem; color: rgba(255,255,255,.8); text-shadow: 0 1px 6px #000; }
+
+  /* ===== Círculos izquierda ===== */
+  .lateral {
+    position: absolute; left: 12px; bottom: max(28px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .circulo {
+    position: relative; width: 44px; height: 44px; display: grid; place-items: center;
+    color: #fff; cursor: pointer; font: inherit;
+    background: rgba(0,0,0,.35); border: 2px solid rgba(255,255,255,.85); border-radius: 50%;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    transition: background .2s, transform .1s;
+  }
+  .circulo:hover { background: rgba(255,255,255,.2); }
+  .circulo:active { transform: scale(.94); }
+  .circulo svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+  #luz { width: 14px; height: 14px; border-radius: 50%; background: #f2c14e; transition: background .3s, box-shadow .3s; }
+  #estado.on  ~ * #luz, body.on  #luz { background: #4dff7c; box-shadow: 0 0 12px #4dff7c; }
+  body.off #luz { background: #ff5252; box-shadow: 0 0 12px #ff5252; }
+
+  @media (max-width: 600px) {
+    .centro { inset: 0 0 140px 0; }
+    #titulo { width: 86vw; }
+  }
 </style>
 </head>
 <body>
-  <header>
+  <div class="centro">
     <img id="titulo" src="title.png" alt="Edtra Launcher">
-  </header>
+  </div>
 
-  <main>
-    <p id="estado" role="status"><span id="luz"></span><span id="texto">Revisando server...</span></p>
-    <a id="unirme" class="boton" href="#">Unirme</a>
-    <button id="copiar" class="boton" type="button">Copiar IP</button>
-  </main>
+  <div class="lateral">
+    <button class="circulo" id="copiar" type="button" title="Copiar IP" aria-label="Copiar IP">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <div class="circulo" title="Estado del server" aria-hidden="true"><span id="luz"></span></div>
+  </div>
+
+  <div class="abajo">
+    <p id="estado" role="status">Revisando server...</p>
+    <a id="unirme" href="#">UNIRME</a>
+  </div>
 
 <script>
   // ===== CAMBIA SOLO ESTO EN CADA EVENTO =====
@@ -68,11 +112,11 @@
     `minecraft://connect/?serverUrl=${IP}&serverPort=${PORT}`;
 
   const estado = document.getElementById("estado");
-  const texto = document.getElementById("texto");
 
   function mostrar(clase, mensaje) {
-    estado.className = clase;
-    texto.textContent = mensaje;
+    document.body.classList.remove("on", "off");
+    if (clase) document.body.classList.add(clase);
+    estado.textContent = mensaje;
   }
 
   async function consultar(url) {
@@ -84,7 +128,6 @@
   function parecePrendido(s) {
     if (!s || !s.online) return false;
     const motd = (s.motd?.clean || "").toString().toLowerCase();
-    // Aternos apagado suele poner "offline" en el MOTD
     return !motd.includes("offline");
   }
 
@@ -101,7 +144,7 @@
         console.log("Estado:", url, s);
         hayRespuesta = true;
         if (parecePrendido(s)) {
-          mostrar("on", `En línea: ${s.players?.online ?? 0}/${s.players?.max ?? "?"} jugadores`);
+          mostrar("on", `En línea · ${s.players?.online ?? 0}/${s.players?.max ?? "?"} jugadores`);
           return;
         }
       } catch (e) {
@@ -117,8 +160,8 @@
   copiar.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(IP);
-      copiar.textContent = "IP copiada";
-      setTimeout(() => copiar.textContent = "Copiar IP", 2000);
+      estado.textContent = "IP copiada";
+      setTimeout(revisar, 1800);
     } catch (e) {
       prompt("Copia la IP:", IP);
     }
