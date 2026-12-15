@@ -1,382 +1,64 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edtra Launcher</title>
-
-    <link href="https://fonts.cdnfonts.com/css/minecraft-4" rel="stylesheet">
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            min-height: 100vh;
-            font-family: 'Minecraft', sans-serif;
-            background:
-                linear-gradient(rgba(0,0,0,.75), rgba(0,0,0,.85)),
-                url('fondo.png') center center / cover fixed;
-            color: white;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 25px 15px;
-        }
-
-        .logo {
-            width: 100%;
-            max-width: 390px;
-            object-fit: contain;
-            margin-bottom: 15px;
-        }
-
-        .subtitle {
-            font-size: 10px;
-            color: #aaa;
-            text-align: center;
-            margin-bottom: 30px;
-            line-height: 1.8;
-        }
-
-        .launcher {
-            width: 100%;
-            max-width: 440px;
-            padding: 25px;
-            background: rgba(15, 15, 15, .94);
-            border: 2px solid #444;
-            border-radius: 8px;
-            text-align: center;
-            box-shadow: 0 10px 35px rgba(0,0,0,.5);
-        }
-
-        .launcher h2 {
-            font-size: 16px;
-            margin-bottom: 12px;
-            color: #fff;
-        }
-
-        .description {
-            font-size: 9px;
-            color: #aaa;
-            line-height: 2;
-            margin-bottom: 22px;
-        }
-
-        .server-box {
-            background: #202020;
-            border: 1px solid #444;
-            padding: 18px 12px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
-
-        .server-name {
-            font-size: 13px;
-            margin-bottom: 15px;
-            color: white;
-        }
-
-        .status {
-            font-size: 11px;
-            margin-bottom: 12px;
-            color: #ffc107;
-        }
-
-        .status.online {
-            color: #35e66b;
-        }
-
-        .status.offline {
-            color: #ff4444;
-        }
-
-        .server-details {
-            font-size: 9px;
-            color: #aaa;
-            line-height: 2;
-        }
-
-        .play-button {
-            width: 100%;
-            padding: 17px;
-            border: none;
-            border-radius: 5px;
-            background: #c62828;
-            color: white;
-            font-family: 'Minecraft', sans-serif;
-            font-size: 15px;
-            cursor: pointer;
-            transition: .2s;
-            box-shadow: 0 5px 0 #751515;
-        }
-
-        .play-button:hover {
-            background: #e53935;
-            transform: translateY(-2px);
-        }
-
-        .play-button:active {
-            transform: translateY(3px);
-            box-shadow: 0 2px 0 #751515;
-        }
-
-        .info {
-            width: 100%;
-            max-width: 440px;
-            margin-top: 20px;
-            padding: 18px;
-            background: rgba(15,15,15,.9);
-            border: 1px solid #333;
-            border-radius: 6px;
-            text-align: center;
-        }
-
-        .info h3 {
-            font-size: 11px;
-            margin-bottom: 12px;
-        }
-
-        .info p {
-            font-size: 9px;
-            color: #aaa;
-            line-height: 2;
-        }
-
-        .footer {
-            margin-top: 30px;
-            font-size: 8px;
-            color: #777;
-            text-align: center;
-        }
-
-        @media (max-width: 480px) {
-            .launcher {
-                padding: 20px 15px;
-            }
-
-            .logo {
-                max-width: 290px;
-            }
-
-            .launcher h2 {
-                font-size: 13px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navidad Edtra</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; display: grid; place-items: center; padding: 20px;
+    background: #12263f; color: #fff; text-align: center;
+    font-family: "Trebuchet MS", sans-serif;
+  }
+  main { width: 100%; max-width: 380px; }
+  h1 { font-size: 2.6rem; text-shadow: 4px 4px 0 #b3261e; margin-bottom: 8px; }
+  .ip { margin: 20px 0 12px; font-size: 1.1rem; overflow-wrap: anywhere; }
+  input {
+    width: 110px; padding: 8px; font-size: 1rem; text-align: center;
+    border: 3px solid #000; margin-left: 6px;
+  }
+  button, a {
+    display: block; width: 100%; margin-top: 14px; padding: 16px;
+    font: bold 1.3rem "Trebuchet MS", sans-serif; color: #fff;
+    text-decoration: none; cursor: pointer;
+    border: 3px solid #000; box-shadow: inset 0 -6px 0 rgba(0,0,0,.3);
+  }
+  a { background: #2e8b3d; }
+  button { background: #b3261e; font-size: 1rem; }
+  p.nota { margin-top: 20px; font-size: .9rem; color: #c9d8ee; }
+</style>
 </head>
-
 <body>
-
-    <img src="title.png" class="logo" alt="Edtra Launcher">
-
-    <p class="subtitle">
-        EDTRA LAUNCHER · MINECRAFT BEDROCK<br>
-        LAUNCHER OF EDTRA CLUB
-    </p>
-
-    <main class="launcher">
-
-        <h2>SERVER CONNECT</h2>
-
-        <p class="description">
-            CONECTATE A NUESTRO SERVIDOR DE MINECRAFT BEDROCK.
-        </p>
-
-        <div class="server-box">
-
-            <div class="server-name" id="server-name">
-                EDTRA CLUB
-            </div>
-
-            <div class="status" id="server-status">
-                🟡 COMPROBANDO...
-            </div>
-
-            <div class="server-details">
-                <div id="players">Jugadores: --</div>
-                <div id="version">Versión: --</div>
-                <div id="ping">Estado: --</div>
-            </div>
-
-        </div>
-
-        <button class="play-button" onclick="jugar()">
-            JUGAR
-        </button>
-
-        <p id="message" style="
-            font-size: 9px;
-            color: #aaa;
-            margin-top: 15px;
-            line-height: 1.8;
-        "></p>
-
-    </main>
-
-    <section class="info">
-
-        <h3>INFORMACIÓN</h3>
-
-        <p>
-            NECESITAS TENER MINECRAFT BEDROCK INSTALADO
-            PARA PODER CONECTARTE.
-            <br>
-            EL ESTADO DEL SERVIDOR SE ACTUALIZA AUTOMÁTICAMENTE.
-        </p>
-
-    </section>
-
-    <footer class="footer">
-        © EDTRA STUDIOS 2026
-    </footer>
-
-    <script>
-
-        // ==================================
-        // CONFIGURACIÓN DEL SERVIDOR
-        // ==================================
-
-        const SERVER_IP = 'Spiderclan346.aternos.me';
-        const SERVER_PORT = 19132;
-        const SERVER_NAME = 'Prueba server xd';
-
-
-        // ==================================
-        // ELEMENTOS HTML
-        // ==================================
-
-        const statusElement = document.getElementById('server-status');
-        const playersElement = document.getElementById('players');
-        const versionElement = document.getElementById('version');
-        const pingElement = document.getElementById('ping');
-        const messageElement = document.getElementById('message');
-
-        document.getElementById('server-name').textContent = SERVER_NAME;
-
-
-        // ==================================
-        // COMPROBAR ESTADO DEL SERVIDOR
-        // ==================================
-
-        async function comprobarServidor() {
-
-            statusElement.textContent = '🟡 COMPROBANDO...';
-            statusElement.className = 'status';
-
-            try {
-
-                const respuesta = await fetch(
-                    `https://api.mcstatus.io/v2/status/bedrock/${encodeURIComponent(SERVER_IP)}:${SERVER_PORT}`
-                );
-
-                if (!respuesta.ok) {
-                    throw new Error('Error de consulta');
-                }
-
-                const datos = await respuesta.json();
-
-                if (datos.online) {
-
-                    statusElement.textContent = '🟢 ONLINE';
-                    statusElement.className = 'status online';
-
-                    const online = datos.players?.online ?? 0;
-                    const max = datos.players?.max ?? '?';
-
-                    playersElement.textContent =
-                        `Jugadores: ${online}/${max}`;
-
-                    versionElement.textContent =
-                        `Versión: ${datos.version?.name_clean || datos.version?.name || 'Desconocida'}`;
-
-                    pingElement.textContent = 'Estado: Servidor activo';
-
-                } else {
-
-                    mostrarOffline();
-
-                }
-
-            } catch (error) {
-
-                statusElement.textContent = '⚠️ NO DISPONIBLE';
-                statusElement.className = 'status offline';
-
-                playersElement.textContent = 'Jugadores: --';
-                versionElement.textContent = 'Versión: --';
-                pingElement.textContent = 'Estado: No se pudo consultar';
-
-            }
-
-        }
-
-
-        // ==================================
-        // MOSTRAR SERVIDOR OFFLINE
-        // ==================================
-
-        function mostrarOffline() {
-
-            statusElement.textContent = '🔴 OFFLINE';
-            statusElement.className = 'status offline';
-
-            playersElement.textContent = 'Jugadores: 0';
-            versionElement.textContent = 'Versión: --';
-            pingElement.textContent = 'Estado: Servidor apagado';
-
-        }
-
-
-        // ==================================
-        // ABRIR MINECRAFT
-        // ==================================
-
-        function jugar() {
-
-            const ipValida =
-                /^[a-zA-Z0-9.-]+$/.test(SERVER_IP);
-
-            const puertoValido =
-                Number.isInteger(SERVER_PORT) &&
-                SERVER_PORT >= 1 &&
-                SERVER_PORT <= 65535;
-
-            if (!ipValida || !puertoValido) {
-
-                messageElement.textContent =
-                    'CONFIGURACIÓN DEL SERVIDOR INVÁLIDA.';
-
-                return;
-            }
-
-            const minecraftURL =
-                'minecraft://connect?serverUrl=' +
-                encodeURIComponent(SERVER_IP) +
-                '&serverPort=' +
-                SERVER_PORT;
-
-            messageElement.textContent =
-                'ABRIENDO MINECRAFT...';
-
-            window.location.href = minecraftURL;
-
-        }
-
-
-        // ==================================
-        // INICIAR COMPROBACIÓN AUTOMÁTICA
-        // ==================================
-
-        comprobarServidor();
-
-        setInterval(comprobarServidor, 30000);
-
-    </script>
-
+<main>
+  <h1>🎄 Navidad Edtra</h1>
+  <p class="ip">NavidadEdtra.aternos.me</p>
+  <label>Puerto <input id="puerto" type="number" value="19132"></label>
+  <a id="unirme" href="#">Unirme</a>
+  <button id="copiar" type="button">Copiar IP</button>
+  <p class="nota">El server tiene que estar encendido en Aternos.</p>
+</main>
+<script>
+  const IP = "NavidadEdtra.aternos.me";
+  const puerto = document.getElementById("puerto");
+  const unirme = document.getElementById("unirme");
+  const copiar = document.getElementById("copiar");
+
+  function actualizar() {
+    unirme.href = "minecraft://connect/?serverUrl=" + IP +
+                  "&serverPort=" + (puerto.value || 19132);
+  }
+  puerto.addEventListener("input", actualizar);
+  actualizar();
+
+  copiar.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(IP);
+      copiar.textContent = "IP copiada";
+    } catch (e) {
+      prompt("Copia la IP:", IP);
+    }
+  });
+</script>
 </body>
 </html>
