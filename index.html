@@ -75,23 +75,40 @@
     texto.textContent = mensaje;
   }
 
+  async function consultar(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }
+
+  function parecePrendido(s) {
+    if (!s || !s.online) return false;
+    const motd = (s.motd?.clean || "").toString().toLowerCase();
+    // Aternos apagado suele poner "offline" en el MOTD
+    return !motd.includes("offline");
+  }
+
   async function revisar() {
-    try {
-      const r = await fetch(`https://api.mcstatus.io/v2/status/bedrock/${IP}:${PORT}`);
-      if (!r.ok) throw new Error();
-      const s = await r.json();
+    const urls = [
+      `https://api.mcstatus.io/v2/status/bedrock/${IP}:${PORT}`,
+      `https://api.mcsrvstat.us/bedrock/3/${IP}:${PORT}`
+    ];
+    let hayRespuesta = false;
 
-      // Aternos a veces responde aunque esté apagado y lo dice en el texto
-      const info = `${s.motd?.clean || ""} ${s.version?.name || ""}`.toLowerCase();
-
-      if (!s.online || info.includes("offline")) {
-        mostrar("off", "Server apagado");
-      } else {
-        mostrar("on", `En línea: ${s.players?.online ?? 0}/${s.players?.max ?? "?"} jugadores`);
+    for (const url of urls) {
+      try {
+        const s = await consultar(url);
+        console.log("Estado:", url, s);
+        hayRespuesta = true;
+        if (parecePrendido(s)) {
+          mostrar("on", `En línea: ${s.players?.online ?? 0}/${s.players?.max ?? "?"} jugadores`);
+          return;
+        }
+      } catch (e) {
+        console.warn("Falló:", url, e);
       }
-    } catch (e) {
-      mostrar("", "No se pudo revisar el estado");
     }
+    mostrar(hayRespuesta ? "off" : "", hayRespuesta ? "Server apagado" : "No se pudo revisar el estado");
   }
   revisar();
   setInterval(revisar, 30000);
