@@ -3,49 +3,56 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050510">
 <title>Edtra Launcher</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
-    position: relative; overflow: hidden; color: #fff;
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column;
+    overflow: hidden; color: #fff;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
     background: #050510 url("fondo.png") center / cover no-repeat;
   }
-  /* viñeta suave para que el título y el botón resalten */
+  /* viñeta para que resalten título y botón */
   body::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
+    content: ""; position: fixed; inset: 0; pointer-events: none;
     background:
-      radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.55)),
-      linear-gradient(to top, rgba(0,0,0,.45), transparent 35%);
+      radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.5)),
+      linear-gradient(to top, rgba(0,0,0,.4), transparent 30%);
   }
 
-  /* ===== Título ===== */
+  /* ===== Título: ocupa el centro ===== */
   .centro {
-    position: absolute; inset: 0 0 120px 0;
-    display: grid; place-items: center; padding: 24px;
+    position: relative; flex: 1; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 4vh 5vw 0;
   }
   #titulo {
-    width: min(64vw, 820px); max-height: 52vh; object-fit: contain;
+    display: block;
+    width: min(66vw, 840px);
+    max-width: 100%; max-height: 100%;
+    object-fit: contain;
     filter: drop-shadow(0 12px 30px rgba(0,0,0,.55));
     animation: flota 6s ease-in-out infinite;
   }
   h1 {
-    font-size: clamp(2.4rem, 8vw, 5rem); letter-spacing: .04em;
+    font-size: clamp(2.2rem, 9vw, 5rem); letter-spacing: .04em; text-align: center;
     text-shadow: 0 6px 24px rgba(0,0,0,.7);
   }
   @keyframes flota { 50% { transform: translateY(-8px); } }
 
-  /* ===== Botón principal (vidrio) ===== */
+  /* ===== Botón (vidrio) abajo al centro ===== */
   .abajo {
-    position: absolute; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom));
-    display: flex; flex-direction: column; align-items: center; gap: 12px;
-    padding: 0 20px;
+    position: relative; flex: none;
+    display: flex; justify-content: center;
+    padding: 0 20px max(36px, calc(env(safe-area-inset-bottom) + 20px));
   }
   #unirme {
     display: grid; place-items: center;
     width: min(100%, 320px); height: 48px;
-    color: #fff; text-decoration: none; letter-spacing: .08em; font-size: 1rem;
+    color: #fff; text-decoration: none; letter-spacing: .1em; font-size: 1rem;
     background: rgba(255,255,255,.14);
     border: 1px solid rgba(255,255,255,.28);
     border-radius: 14px;
@@ -54,35 +61,36 @@
     transition: background .2s, transform .1s, box-shadow .2s;
   }
   #unirme:hover { background: rgba(255,255,255,.24); box-shadow: 0 8px 30px rgba(80,110,255,.55), inset 0 1px 0 rgba(255,255,255,.3); }
-  #unirme:active { transform: scale(.98); }
-  #unirme:focus-visible, .circulo:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  #unirme:active { transform: scale(.97); }
+  #unirme:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-  /* ===== Estado (texto pequeño sobre el botón) ===== */
-  #estado { font-size: .85rem; color: rgba(255,255,255,.8); text-shadow: 0 1px 6px #000; }
+  /* ===== Marca de agua ===== */
+  .marca {
+    position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+    font-size: .8rem; font-weight: 600; letter-spacing: .3em; text-transform: uppercase;
+    color: rgba(255,255,255,.5); text-shadow: 0 1px 8px rgba(0,0,0,.8);
+    pointer-events: none; user-select: none;
+  }
 
-  /* ===== Círculos izquierda ===== */
-  .lateral {
-    position: absolute; left: 12px; bottom: max(28px, env(safe-area-inset-bottom));
-    display: flex; flex-direction: column; gap: 16px;
+  /* ===== Celular ===== */
+  @media (max-width: 700px) {
+    #titulo { width: 92vw; }
+    .abajo { padding-bottom: max(64px, calc(env(safe-area-inset-bottom) + 48px)); }
+    #unirme { width: min(100%, 400px); height: 56px; font-size: 1.1rem; }
+    .marca {
+      right: 0; left: 0; bottom: max(18px, env(safe-area-inset-bottom));
+      text-align: center; font-size: .72rem;
+    }
   }
-  .circulo {
-    position: relative; width: 44px; height: 44px; display: grid; place-items: center;
-    color: #fff; cursor: pointer; font: inherit;
-    background: rgba(0,0,0,.35); border: 2px solid rgba(255,255,255,.85); border-radius: 50%;
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    transition: background .2s, transform .1s;
+  /* Celular acostado */
+  @media (max-height: 480px) {
+    .centro { padding-top: 2vh; }
+    #titulo { width: auto; max-height: 100%; }
+    .abajo { padding-bottom: 44px; }
+    #unirme { height: 42px; width: min(100%, 260px); font-size: .95rem; }
+    .marca { bottom: 10px; }
   }
-  .circulo:hover { background: rgba(255,255,255,.2); }
-  .circulo:active { transform: scale(.94); }
-  .circulo svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
-  #luz { width: 14px; height: 14px; border-radius: 50%; background: #f2c14e; transition: background .3s, box-shadow .3s; }
-  #estado.on  ~ * #luz, body.on  #luz { background: #4dff7c; box-shadow: 0 0 12px #4dff7c; }
-  body.off #luz { background: #ff5252; box-shadow: 0 0 12px #ff5252; }
-
-  @media (max-width: 600px) {
-    .centro { inset: 0 0 140px 0; }
-    #titulo { width: 86vw; }
-  }
+  @media (prefers-reduced-motion: reduce) { #titulo { animation: none; } }
 </style>
 </head>
 <body>
@@ -90,17 +98,11 @@
     <img id="titulo" src="title.png" alt="Edtra Launcher">
   </div>
 
-  <div class="lateral">
-    <button class="circulo" id="copiar" type="button" title="Copiar IP" aria-label="Copiar IP">
-      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-    </button>
-    <div class="circulo" title="Estado del server" aria-hidden="true"><span id="luz"></span></div>
-  </div>
-
   <div class="abajo">
-    <p id="estado" role="status">Revisando server...</p>
     <a id="unirme" href="#">UNIRME</a>
   </div>
+
+  <div class="marca">Edtra Club</div>
 
 <script>
   // ===== CAMBIA SOLO ESTO EN CADA EVENTO =====
@@ -110,62 +112,6 @@
 
   document.getElementById("unirme").href =
     `minecraft://connect/?serverUrl=${IP}&serverPort=${PORT}`;
-
-  const estado = document.getElementById("estado");
-
-  function mostrar(clase, mensaje) {
-    document.body.classList.remove("on", "off");
-    if (clase) document.body.classList.add(clase);
-    estado.textContent = mensaje;
-  }
-
-  async function consultar(url) {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return r.json();
-  }
-
-  function parecePrendido(s) {
-    if (!s || !s.online) return false;
-    const motd = (s.motd?.clean || "").toString().toLowerCase();
-    return !motd.includes("offline");
-  }
-
-  async function revisar() {
-    const urls = [
-      `https://api.mcstatus.io/v2/status/bedrock/${IP}:${PORT}`,
-      `https://api.mcsrvstat.us/bedrock/3/${IP}:${PORT}`
-    ];
-    let hayRespuesta = false;
-
-    for (const url of urls) {
-      try {
-        const s = await consultar(url);
-        console.log("Estado:", url, s);
-        hayRespuesta = true;
-        if (parecePrendido(s)) {
-          mostrar("on", `En línea · ${s.players?.online ?? 0}/${s.players?.max ?? "?"} jugadores`);
-          return;
-        }
-      } catch (e) {
-        console.warn("Falló:", url, e);
-      }
-    }
-    mostrar(hayRespuesta ? "off" : "", hayRespuesta ? "Server apagado" : "No se pudo revisar el estado");
-  }
-  revisar();
-  setInterval(revisar, 30000);
-
-  const copiar = document.getElementById("copiar");
-  copiar.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(IP);
-      estado.textContent = "IP copiada";
-      setTimeout(revisar, 1800);
-    } catch (e) {
-      prompt("Copia la IP:", IP);
-    }
-  });
 
   // Si falta title.png, muestra el nombre en texto
   const img = document.getElementById("titulo");
