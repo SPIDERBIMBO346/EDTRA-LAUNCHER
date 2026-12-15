@@ -10,7 +10,7 @@
   body {
     min-height: 100vh; min-height: 100dvh;
     display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 28px;
+    align-items: center; justify-content: center; gap: 24px;
     padding: 24px; color: #fff; text-align: center;
     font-family: "Pixelify Sans", "Trebuchet MS", sans-serif;
     background: #141a2e url("fondo.png") center / cover no-repeat;
@@ -24,6 +24,15 @@
             filter: drop-shadow(0 8px 10px rgba(0,0,0,.6)); }
   h1 { font-size: 2.8rem; text-shadow: 4px 4px 0 #000; }
 
+  #estado {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin-bottom: 16px; padding: 10px; font-size: 1.15rem;
+    background: rgba(0,0,0,.65); border: 3px solid #000;
+  }
+  #luz { width: 14px; height: 14px; flex: none; background: #f2c14e; }
+  #estado.on #luz  { background: #5cff5c; box-shadow: 0 0 10px #5cff5c; }
+  #estado.off #luz { background: #ff5252; box-shadow: 0 0 10px #ff5252; }
+
   .boton {
     display: block; width: 100%; cursor: pointer; text-decoration: none;
     font-family: inherit; font-weight: 700; color: #fff;
@@ -36,9 +45,6 @@
   .boton:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   #unirme { background: #3c8527; font-size: 2rem; padding: 18px; }
   #copiar { background: #6b6b6b; font-size: 1.1rem; padding: 12px; margin-top: 14px; }
-
-  .datos { margin-top: 18px; text-shadow: 2px 2px 0 #000;
-           overflow-wrap: anywhere; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -47,9 +53,9 @@
   </header>
 
   <main>
+    <p id="estado" role="status"><span id="luz"></span><span id="texto">Revisando server...</span></p>
     <a id="unirme" class="boton" href="#">Unirme</a>
     <button id="copiar" class="boton" type="button">Copiar IP</button>
-    <p class="datos" id="datos"></p>
   </main>
 
 <script>
@@ -60,7 +66,35 @@
 
   document.getElementById("unirme").href =
     `minecraft://connect/?serverUrl=${IP}&serverPort=${PORT}`;
-  document.getElementById("datos").textContent = `${IP} : ${PORT}`;
+
+  const estado = document.getElementById("estado");
+  const texto = document.getElementById("texto");
+
+  function mostrar(clase, mensaje) {
+    estado.className = clase;
+    texto.textContent = mensaje;
+  }
+
+  async function revisar() {
+    try {
+      const r = await fetch(`https://api.mcstatus.io/v2/status/bedrock/${IP}:${PORT}`);
+      if (!r.ok) throw new Error();
+      const s = await r.json();
+
+      // Aternos a veces responde aunque esté apagado y lo dice en el texto
+      const info = `${s.motd?.clean || ""} ${s.version?.name || ""}`.toLowerCase();
+
+      if (!s.online || info.includes("offline")) {
+        mostrar("off", "Server apagado");
+      } else {
+        mostrar("on", `En línea: ${s.players?.online ?? 0}/${s.players?.max ?? "?"} jugadores`);
+      }
+    } catch (e) {
+      mostrar("", "No se pudo revisar el estado");
+    }
+  }
+  revisar();
+  setInterval(revisar, 30000);
 
   const copiar = document.getElementById("copiar");
   copiar.addEventListener("click", async () => {
