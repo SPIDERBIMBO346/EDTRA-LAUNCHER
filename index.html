@@ -240,7 +240,6 @@
   document.getElementById("unirme").href =
     `minecraft://connect/?serverUrl=${IP}&serverPort=${PORT}`;
 
-  // Precarga los títulos para que el cambio sea instantáneo
   Object.values(TITULOS).forEach(src => { new Image().src = src; });
 
   const img = document.getElementById("titulo");
@@ -293,7 +292,6 @@
     if (!equipo.hidden) cerrarEquipo(); else togglePanel(false);
   });
 
-  // Si falta una imagen del título, muestra el nombre en texto
   function sinImagen() {
     const h1 = document.createElement("h1");
     h1.className = "titulo-texto";
