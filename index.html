@@ -208,7 +208,7 @@
     <button class="tema" data-t="morado" type="button" aria-pressed="false"><i></i>Morado</button>
   </div>
 
-  <img id="titulo" src="title.png" alt="Edtra Launcher">
+  <img id="titulo" src="black.png" alt="Edtra Launcher">
   <a id="unirme" class="vidrio" href="#">UNIRME</a>
   <div class="marca">Edtra Club</div>
 
@@ -226,6 +226,9 @@
   const IP = "NavidadEdtra.aternos.me";
   const PORT = 19132;
 
+  // Título de cada tema
+  const TITULOS = { gris: "black.png", blanco: "white.png", morado: "purpke.png" };
+
   const EQUIPO = [
     { rol: "Owner",        color: "#ffaa00", nombres: ["Spiderbimbo"] },
     { rol: "Co owners",    color: "#ff5555", nombres: ["Sotlax", "Nosetwt", "Doc"] },
@@ -237,17 +240,23 @@
   document.getElementById("unirme").href =
     `minecraft://connect/?serverUrl=${IP}&serverPort=${PORT}`;
 
+  // Precarga los títulos para que el cambio sea instantáneo
+  Object.values(TITULOS).forEach(src => { new Image().src = src; });
+
+  const img = document.getElementById("titulo");
   const botonesTema = document.querySelectorAll(".tema");
+
   function ponerTema(t) {
     document.body.dataset.tema = t;
     botonesTema.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === t)));
     const color = { gris: "#1a1a1a", blanco: "#f3f3f6", morado: "#2a0f55" }[t];
     document.querySelector('meta[name="theme-color"]').content = color;
+    if (img.isConnected) img.src = TITULOS[t];
     try { localStorage.setItem("edtra-tema", t); } catch (e) {}
   }
   try {
     const guardado = localStorage.getItem("edtra-tema");
-    if (["gris", "blanco", "morado"].includes(guardado)) ponerTema(guardado);
+    if (TITULOS[guardado]) ponerTema(guardado);
   } catch (e) {}
   botonesTema.forEach(b => b.addEventListener("click", () => ponerTema(b.dataset.t)));
 
@@ -284,7 +293,7 @@
     if (!equipo.hidden) cerrarEquipo(); else togglePanel(false);
   });
 
-  const img = document.getElementById("titulo");
+  // Si falta una imagen del título, muestra el nombre en texto
   function sinImagen() {
     const h1 = document.createElement("h1");
     h1.className = "titulo-texto";
