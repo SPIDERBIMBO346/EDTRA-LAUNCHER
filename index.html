@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8a1020">
+<title>Edtra Launcher</title>
+<style>
+  /* Si pones minecraft.woff2 / minecraft.ttf junto a este archivo, usa ese.
+     Si no, carga Monocraft (fuente libre inspirada en Minecraft) desde internet. */
+  @font-face {
+    font-family: "MC";
+    src: url("minecraft.woff2") format("woff2"),
+         url("minecraft.ttf") format("truetype"),
+         url("https://cdn.jsdelivr.net/gh/IdreesInc/Monocraft@main/dist/Monocraft-ttf/Monocraft.ttf") format("truetype");
+    font-display: swap;
+  }
+
+  :root {
+    --txt: #fff;
+    --vidrio: rgba(255,255,255,.17);
+    --vidrio-hover: rgba(255,255,255,.27);
+    --borde: rgba(255,255,255,.18);
+    --panel: rgba(40,8,14,.94);
+    --marca: rgba(255,255,255,.5);
+    --sombra-txt: 2px 2px 0 rgba(0,0,0,.55);
+    --fondo-img: none;
+  }
+  body[data-tema="negro"] { --panel: rgba(18,18,20,.95); }
+  body[data-tema="blanco"] {
+    --txt: #1b1b1f;
+    --vidrio: rgba(0,0,0,.07);
+    --vidrio-hover: rgba(0,0,0,.14);
+    --borde: rgba(0,0,0,.2);
+    --panel: rgba(250,250,252,.96);
+    --marca: rgba(0,0,0,.45);
+    --sombra-txt: 2px 2px 0 rgba(0,0,0,.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    position: relative; height: 100vh; height: 100dvh; overflow: hidden;
+    color: var(--txt);
+    font-family: "MC", monospace;
+    text-shadow: var(--sombra-txt);
+    background: url("fondo.gif") center / cover no-repeat #7a0f1c;
+  }
+  body[data-tema="negro"] {
+    background: radial-gradient(ellipse at 50% 100%, #1d1d22, #08080a 70%) #08080a;
+  }
+  body[data-tema="blanco"] {
+    background: radial-gradient(ellipse at 50% 100%, #ffffff, #e6e6ec 80%) #f3f3f6;
+  }
+  body[data-fondo="evento"][data-tema] {
+    background: var(--fondo-img) center / cover no-repeat, #111;
+  }
+
+  body::after {
+    content: ""; position: fixed; inset: 0; background: #000; pointer-events: none; z-index: 60;
+    animation: telon 1s ease-out forwards;
+  }
+  @keyframes telon { to { opacity: 0; visibility: hidden; } }
+  @keyframes entraTitulo {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(.7); filter: blur(10px); }
+  }
+  @keyframes entraBoton {
+    from { opacity: 0; transform: translate(-50%, 40px); }
+  }
+  @keyframes bajar {
+    from { opacity: 0; transform: translateY(-18px); }
+  }
+  @keyframes aparece { from { opacity: 0; } }
+
+  #titulo, .titulo-texto {
+    position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%);
+    animation: entraTitulo 1.1s .35s cubic-bezier(.2,.9,.3,1.1) backwards;
+  }
+  #titulo {
+    width: min(78vw, 1150px); max-width: none; max-height: 70vh; object-fit: contain;
+    filter: drop-shadow(0 10px 24px rgba(0,0,0,.35));
+  }
+  body[data-tema="blanco"]:not([data-titulo="evento"]) #titulo {
+    filter: invert(1) drop-shadow(0 6px 14px rgba(0,0,0,.18));
+  }
+  .titulo-texto { width: 90vw; text-align: center; font-size: clamp(2rem, 6vw, 4.5rem); font-weight: 400; }
+
+  .vidrio {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    color: var(--txt); text-decoration: none; cursor: pointer;
+    font: inherit; text-shadow: inherit;
+    background: var(--vidrio); border: 1px solid var(--borde); border-radius: 12px;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    transition: background .2s, transform .1s;
+  }
+  .vidrio:hover { background: var(--vidrio-hover); }
+  .vidrio:focus-visible { outline: 2px solid var(--txt); outline-offset: 3px; }
+  .vidrio svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  #unirme {
+    position: absolute; left: 50%; bottom: 7vh; transform: translateX(-50%);
+    width: min(calc(100% - 40px), 320px); height: 48px; font-size: 1rem;
+    animation: entraBoton .8s 1s cubic-bezier(.2,.9,.3,1) backwards;
+  }
+  #unirme:active { transform: translateX(-50%) scale(.97); }
+
+  .barra {
+    position: absolute; top: max(14px, env(safe-area-inset-top)); left: 14px; right: 14px;
+    display: flex; justify-content: space-between; gap: 10px; z-index: 5;
+    animation: bajar .7s 1.2s ease-out backwards;
+  }
+  .grupo { display: flex; gap: 10px; }
+  .barra .vidrio { height: 40px; padding: 0 14px; font-size: .8rem; }
+  .barra .vidrio:active { transform: scale(.96); }
+  #btn-ajustes { width: 40px; padding: 0; }
+
+  .panel {
+    position: absolute; top: calc(max(14px, env(safe-area-inset-top)) + 50px); right: 14px; z-index: 6;
+    padding: 12px; min-width: 210px; max-width: calc(100vw - 28px); max-height: 60vh; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--borde); border-radius: 12px;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  }
+  .panel h2 { font-size: .8rem; font-weight: 400; margin-bottom: 8px; opacity: .8; }
+  .opcion {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 8px;
+    margin-top: 4px; font: inherit; font-size: .85rem; text-shadow: inherit; color: var(--txt); text-align: left;
+    background: transparent; border: 1px solid transparent; border-radius: 8px; cursor: pointer;
+  }
+  .opcion:hover { background: var(--vidrio); }
+  .opcion[aria-pressed="true"] { border-color: var(--txt); background: var(--vidrio); }
+  .opcion i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(128,128,128,.8); flex: none; }
+  .opcion span { flex: 1; }
+  .opcion[data-t="default"] i { background: #c9172b; }
+  .opcion[data-t="blanco"] i { background: #f3f3f6; }
+  .opcion[data-t="negro"] i { background: #0b0b0d; }
+
+  #sombra { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
+
+  #equipo {
+    position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px;
+    background: rgba(0,0,0,.6); animation: aparece .2s ease-out;
+  }
+  .caja {
+    width: min(100%, 460px); max-height: 88vh; overflow-y: auto; padding: 22px 22px 26px;
+    color: var(--txt); background: var(--panel);
+    border: 2px solid var(--borde); border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6); animation: entraCaja .3s cubic-bezier(.2,.9,.3,1.2);
+  }
+  @keyframes entraCaja { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+  .caja-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+  .caja h2 { font-size: 1.05rem; font-weight: 400; line-height: 1.4; }
+  #cerrar {
+    flex: none; width: 34px; height: 34px; font: inherit; font-size: 1rem;
+    color: var(--txt); background: var(--vidrio); border: 1px solid var(--borde);
+    border-radius: 8px; cursor: pointer; text-shadow: inherit;
+  }
+  #cerrar:hover { background: var(--vidrio-hover); }
+  .rol { margin-top: 16px; font-size: 1rem; }
+  .nombre { margin: 6px 0 0 12px; font-size: .9rem; opacity: .95; }
+
+  .marca {
+    position: absolute; right: 18px; bottom: 14px;
+    font-size: .75rem; letter-spacing: .25em; text-transform: uppercase;
+    color: var(--marca); pointer-events: none; user-select: none;
+    animation: aparece 1s 1.4s backwards;
+  }
+
+  @media (max-width: 700px) {
+    #titulo { width: 115vw; top: 46%; }
+    .titulo-texto { top: 46%; }
+    #unirme { bottom: calc(env(safe-area-inset-bottom) + 70px); height: 56px; font-size: 1.05rem; width: min(calc(100% - 40px), 400px); }
+    .marca { left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 20px); text-align: center; }
+    .barra .vidrio span { display: none; }
+    .barra .vidrio { width: 40px; padding: 0; }
+  }
+  @media (max-height: 480px) {
+    #titulo { width: auto; max-height: 58vh; top: 50%; }
+    .titulo-texto { top: 50%; }
+    #unirme { bottom: 40px; height: 42px; width: 260px; font-size: .9rem; }
+    .marca { bottom: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body data-tema="default" data-titulo="normal">
+
+  <div class="barra">
+    <div class="grupo">
+      <button class="vidrio" id="btn-equipo" type="button" aria-haspopup="dialog" aria-label="Trabajadores">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.4c2 .7 3.5 2.6 3.5 5.6"/></svg>
+        <span>Trabajadores</span>
+      </button>
+      <a class="vidrio" id="btn-web" href="https://spiderbimbo346.github.io/edtra-official-page" target="_blank" rel="noopener noreferrer" aria-label="Página oficial">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>
+        <span>Página</span>
+      </a>
+    </div>
+    <div class="grupo">
+      <button class="vidrio" id="btn-eventos" type="button" aria-label="Eventos" aria-expanded="false" aria-controls="panel-eventos">
+        <svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+        <span>Eventos</span>
+      </button>
+      <button class="vidrio" id="btn-ajustes" type="button" aria-label="Ajustes" aria-expanded="false" aria-controls="panel-temas">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="panel-eventos" class="panel" hidden></div>
+
+  <div id="panel-temas" class="panel" hidden>
+    <h2>Tema</h2>
+    <button class="opcion" data-t="default" type="button" aria-pressed="true"><i></i><span>Default</span></button>
+    <button class="opcion" data-t="blanco" type="button" aria-pressed="false"><i></i><span>Blanco</span></button>
+    <button class="opcion" data-t="negro" type="button" aria-pressed="false"><i></i><span>Negro</span></button>
+  </div>
+
+  <img id="titulo" alt="Edtra Launcher">
+  <h1 id="titulo-texto" class="titulo-texto" hidden>Edtra Launcher</h1>
+
+  <a id="unirme" class="vidrio" href="#">UNIRME</a>
+  <div class="marca">Edtra Club</div>
+
+  <canvas id="sombra" hidden aria-hidden="true"></canvas>
+
+  <div id="equipo" hidden>
+    <div class="caja" role="dialog" aria-modal="true" aria-labelledby="equipo-titulo">
+      <div class="caja-top">
+        <h2 id="equipo-titulo">Trabajadores - Edtra Club</h2>
+        <button id="cerrar" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="lista"></div>
+    </div>
+  </div>
+
+<script>
+  const DEFAULT = { ip: "Betatest.aternos.me", port: 19132 };
+
+  const TITULO = "title.gif";
+  const FONDO  = "fondo.gif";
+
+const EVENTOS = [
+  {
+    id: "navidad",
+    nombre: "Navidad",
+    titulo: "title_navidad.png",
+    fondo: "fondo_navidad.gif",
+    ip: "NavidadEdtra.aternos.me",
+    port: 19132,
+    color: "#c9172b"
+  }//Si we copia xdd
+];
+
+  const EQUIPO = [
+    { rol: "Owner",        color: "#ffaa00", nombres: ["Spiderbimbo"] },
+    { rol: "Co owners",    color: "#ff5555", nombres: ["Sotlax", "Nosetwt", "Doc"] },
+    { rol: "Trabajadores", color: "#55ff55", nombres: ["Platanito", "Cursedbeing"] },
+    { rol: "Developer",    color: "#55ffff", nombres: ["Lanetor"] },
+    { rol: "Staff",        color: "#7b8cff", nombres: ["Liz"] }
+  ];
+
+  const $ = id => document.getElementById(id);
+  const body = document.body, img = $("titulo"), txt = $("titulo-texto");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const TEMAS = ["default", "blanco", "negro"];
+  const COLOR_TEMA = { default: "#8a1020", blanco: "#f3f3f6", negro: "#0b0b0d" };
+
+  let tema = "default";
+  let evento = null;
+  let cambiando = false;
+
+  function pintar() {
+    const propio = evento && evento.titulo;
+    const src = propio || TITULO;
+    body.dataset.titulo = propio ? "evento" : "normal";
+    img.hidden = false; txt.hidden = true;
+    img.alt = evento ? evento.nombre : "Edtra Launcher";
+    if (img.getAttribute("src") !== src) img.src = src;
+
+    if (evento && evento.fondo) {
+      body.style.setProperty("--fondo-img", `url("${encodeURI(evento.fondo)}")`);
+      body.dataset.fondo = "evento";
+    } else {
+      body.style.removeProperty("--fondo-img");
+      delete body.dataset.fondo;
+    }
+
+    const ip = (evento && evento.ip) || DEFAULT.ip;
+    const port = (evento && evento.port) || DEFAULT.port;
+    $("unirme").href = `minecraft://connect/?serverUrl=${encodeURIComponent(ip)}&serverPort=${port}`;
+
+    pintarEventos();
+    pintarTemas();
+    try {
+      localStorage.setItem("edtra-evento", evento ? evento.id : "");
+      localStorage.setItem("edtra-tema", tema);
+    } catch (e) {}
+  }
+  img.addEventListener("error", () => { img.hidden = true; txt.hidden = false; });
+
+  function ponerTema(t) {
+    tema = t;
+    body.dataset.tema = t;
+    document.querySelector('meta[name="theme-color"]').content = COLOR_TEMA[t];
+    pintar();
+  }
+  function pintarTemas() {
+    document.querySelectorAll("#panel-temas .opcion").forEach(b =>
+      b.setAttribute("aria-pressed", String(b.dataset.t === tema)));
+  }
+  document.querySelectorAll("#panel-temas .opcion").forEach(b =>
+    b.addEventListener("click", () => ponerTema(b.dataset.t)));
+
+  const sombra = $("sombra"), sctx = sombra.getContext("2d");
+  const ESCALA = 0.5;
+  const NEGRO = "4,2,8";
+
+  function oleada(ox, oy, dur, borrar) {
+    return new Promise(resolve => {
+      const w = sombra.width, h = sombra.height;
+      const maxD = Math.max(Math.hypot(ox, oy), Math.hypot(w - ox, oy),
+                            Math.hypot(ox, h - oy), Math.hypot(w - ox, h - oy)) * 1.2;
+      const ph = [Math.random() * 6.283, Math.random() * 6.283, Math.random() * 6.283];
+      sctx.globalCompositeOperation = borrar ? "destination-out" : "source-over";
+      let t0 = null, ultimo = null;
+
+      function frame(ts) {
+        if (t0 === null) { t0 = ts; ultimo = ts; }
+        const p = Math.min(1, (ts - t0) / dur);
+        const e = p * p * (3 - 2 * p);
+        const R = maxD * e;
+        const n = Math.round(46 * Math.min(3, Math.max(1, (ts - ultimo) / 16.7)));
+        ultimo = ts;
+
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * 6.2832;
+          const f = 1 + .2 * Math.sin(3 * a + ph[0]) + .14 * Math.sin(5 * a + ph[1]) + .09 * Math.sin(9 * a + ph[2]);
+          const d = R * f * (.5 + Math.random() * .5);
+          const x = ox + Math.cos(a) * d, y = oy + Math.sin(a) * d;
+          const r = (36 + Math.random() * 90) * ESCALA;
+          const g = sctx.createRadialGradient(x, y, 0, x, y, r);
+          g.addColorStop(0, `rgba(${NEGRO},.95)`);
+          g.addColorStop(.55, `rgba(${NEGRO},.55)`);
+          g.addColorStop(1, `rgba(${NEGRO},0)`);
+          sctx.fillStyle = g;
+          sctx.beginPath(); sctx.arc(x, y, r, 0, 6.2832); sctx.fill();
+        }
+        if (p < 1) requestAnimationFrame(frame); else resolve();
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  async function consumir(x, y, alCubrir) {
+    sombra.width = Math.ceil(innerWidth * ESCALA);
+    sombra.height = Math.ceil(innerHeight * ESCALA);
+    sombra.hidden = false;
+    const ox = x * ESCALA, oy = y * ESCALA;
+
+    await oleada(ox, oy, 750, false);
+    sctx.globalCompositeOperation = "source-over";
+    sctx.fillStyle = `rgb(${NEGRO})`;
+    sctx.fillRect(0, 0, sombra.width, sombra.height);
+    await alCubrir();
+    await new Promise(r => setTimeout(r, 150));
+    await oleada(ox, oy, 850, true);
+    sctx.clearRect(0, 0, sombra.width, sombra.height);
+    sombra.hidden = true;
+  }
+
+  function precargar(src, ms = 4000) {
+    return new Promise(res => {
+      if (!src) return res();
+      const i = new Image();
+      const t = setTimeout(res, ms);
+      i.onload = i.onerror = () => { clearTimeout(t); res(); };
+      i.src = src;
+    });
+  }
+
+  async function cambiarEvento(ev, x, y) {
+    if (cambiando || ev === evento) return;
+    cambiando = true;
+    const aplicar = async () => {
+      await Promise.all([precargar((ev && ev.titulo) || TITULO), precargar(ev && ev.fondo)]);
+      evento = ev;
+      pintar();
+    };
+    try {
+      if (reduce) await aplicar(); else await consumir(x, y, aplicar);
+    } finally {
+      cambiando = false;
+      sombra.hidden = true;
+    }
+  }
+
+  const pe = $("panel-eventos"), pt = $("panel-temas");
+  const be = $("btn-eventos"), ba = $("btn-ajustes");
+  function cerrarPaneles() {
+    pe.hidden = true; pt.hidden = true;
+    be.setAttribute("aria-expanded", "false"); ba.setAttribute("aria-expanded", "false");
+  }
+  function abrir(panel, boton) {
+    const estabaAbierto = !panel.hidden;
+    cerrarPaneles();
+    if (!estabaAbierto) { panel.hidden = false; boton.setAttribute("aria-expanded", "true"); }
+  }
+  be.addEventListener("click", e => { e.stopPropagation(); abrir(pe, be); });
+  ba.addEventListener("click", e => { e.stopPropagation(); abrir(pt, ba); });
+  document.addEventListener("click", e => {
+    if (!pe.contains(e.target) && !pt.contains(e.target)) cerrarPaneles();
+  });
+
+  function pintarEventos() {
+    pe.innerHTML = "";
+    const h = document.createElement("h2"); h.textContent = "Eventos"; pe.appendChild(h);
+    [null, ...EVENTOS].forEach(ev => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "opcion";
+      b.setAttribute("aria-pressed", String(ev === evento));
+      const i = document.createElement("i");
+      i.style.background = (ev && ev.color) || "#c9c9d2";
+      const s = document.createElement("span");
+      s.textContent = ev ? ev.nombre : "Normal";
+      b.append(i, s);
+      b.addEventListener("click", e => {
+        let x = e.clientX, y = e.clientY;
+        if (!x && !y) { const r = b.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
+        cerrarPaneles();
+        cambiarEvento(ev, x, y);
+      });
+      pe.appendChild(b);
+    });
+  }
+
+  const equipo = $("equipo"), lista = $("lista");
+  EQUIPO.forEach(g => {
+    const r = document.createElement("p");
+    r.className = "rol"; r.textContent = g.rol; r.style.color = g.color;
+    lista.appendChild(r);
+    g.nombres.forEach(n => {
+      const p = document.createElement("p");
+      p.className = "nombre"; p.textContent = n;
+      lista.appendChild(p);
+    });
+  });
+  function abrirEquipo() { cerrarPaneles(); equipo.hidden = false; $("cerrar").focus(); }
+  function cerrarEquipo() { equipo.hidden = true; $("btn-equipo").focus(); }
+  $("btn-equipo").addEventListener("click", abrirEquipo);
+  $("cerrar").addEventListener("click", cerrarEquipo);
+  equipo.addEventListener("click", e => { if (e.target === equipo) cerrarEquipo(); });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (!equipo.hidden) cerrarEquipo(); else cerrarPaneles();
+  });
+
+  try {
+    const t = localStorage.getItem("edtra-tema");
+    if (TEMAS.includes(t)) {
+      tema = t; body.dataset.tema = t;
+      document.querySelector('meta[name="theme-color"]').content = COLOR_TEMA[t];
+    }
+    const id = localStorage.getItem("edtra-evento");
+    evento = EVENTOS.find(e => e.id === id) || null;
+  } catch (e) {}
+  pintar();
+</script>
+</body>
+</html>
